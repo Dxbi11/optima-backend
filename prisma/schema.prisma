@@ -1,0 +1,63 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum EstadoCivil {
+  SOLTERO
+  CASADO
+  DIVORCIADO
+  VIUDO
+  UNION_LIBRE
+}
+
+enum TipoIdentificacion {
+  CEDULA
+  DIMEX
+  PASAPORTE
+}
+
+model Persona {
+  id                 Int                 @id @default(autoincrement())
+  nombreCompleto     String
+  tipoIdentificacion TipoIdentificacion
+  identificacion     String              @unique
+  ocupacion          String
+  estadoCivil        EstadoCivil
+  direccion          String
+  matrimNovio        Matrimonio[]        @relation("NovioMatri")
+  matrimNovia        Matrimonio[]        @relation("NoviaMatri")
+  matrimTestigoUno   Matrimonio[]        @relation("Testigo1Matri")
+  matrimTestigoDos   Matrimonio[]        @relation("Testigo2Matri")
+}
+
+model Matrimonio {
+  id               Int        @id @default(autoincrement())
+  numeroEscritura  Int?
+  fechaHoraFirma   DateTime
+  lugarFirma       String
+  notariaNombre    String
+  notariaDireccion String
+  novioId          Int
+  noviaId          Int
+  testigo1Id       Int
+  testigo2Id       Int
+  novio            Persona    @relation("NovioMatri",    fields: [novioId],    references: [id])
+  novia            Persona    @relation("NoviaMatri",    fields: [noviaId],    references: [id])
+  testigo1         Persona    @relation("Testigo1Matri", fields: [testigo1Id], references: [id])
+  testigo2         Persona    @relation("Testigo2Matri", fields: [testigo2Id], references: [id])
+  creadoEn         DateTime   @default(now())
+  actualizadoEn    DateTime   @updatedAt
+}
